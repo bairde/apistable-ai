@@ -1,0 +1,88 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/voices/{voice_id}",
+  "method": "GET",
+  "operationId": "voiceAvailability",
+  "summary": "Check Voice availability",
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "parameters": [
+    {
+      "name": "voice_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Success",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": 200
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "voice_id": {
+                    "type": "string"
+                  },
+                  "available": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "40002: Invalid input."
+    },
+    "401": {
+      "description": "40101: Invalid API key."
+    },
+    "404": {
+      "description": "40401: Resource not found in this account."
+    },
+    "409": {
+      "description": "40901: Resource incompatible with this operation."
+    },
+    "410": {
+      "description": "41001: Resource expired."
+    },
+    "502": {
+      "description": "50201: Invalid service response."
+    },
+    "503": {
+      "description": "Operation or service unavailable"
+    }
+  },
+  "retry_policy": "Reads may be retried within the API rate limits.",
+  "authentication": "Authorization: Bearer APISTABLE_API_KEY (server-side only)",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}

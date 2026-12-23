@@ -1,0 +1,1237 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/byteplus/api/open",
+  "method": "POST",
+  "operationId": "manageModelArkAssets",
+  "summary": "Manage BytePlus assets",
+  "description": "Create private AIGC asset groups, create private image/video/audio assets, and query asset status for free. Authenticate with your APIstable key and select the operation with the Action query parameter (CreateAssetGroup, CreateAsset, or GetAsset) and Version=2024-01-01. Limited to 60 requests per minute per account (429 with Retry-After). Assets are processed asynchronously (observed ~2s for images, ~4s for a short video); poll GetAsset until Status is Active before referencing asset://<Id> in the four official video models. Only AIGC groups are supported. If CreateAssetGroup or CreateAsset times out, contact support before retrying.",
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Action",
+      "in": "query",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "enum": [
+          "CreateAssetGroup",
+          "CreateAsset",
+          "GetAsset"
+        ]
+      },
+      "example": "CreateAssetGroup",
+      "description": "Name of the API action: CreateAssetGroup, CreateAsset, or GetAsset."
+    },
+    {
+      "name": "Version",
+      "in": "query",
+      "required": true,
+      "schema": {
+        "type": "string",
+        "enum": [
+          "2024-01-01"
+        ]
+      },
+      "example": "2024-01-01",
+      "description": "API version. Fixed value: 2024-01-01."
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "JSON request body for the selected Action. CreateAssetGroup accepts Name (required), Description, and GroupType (AIGC only). CreateAsset accepts GroupId (required, owned by your account), URL (required), AssetType (required), and Name. GetAsset accepts Id (required, owned by your account).",
+          "properties": {
+            "Name": {
+              "type": "string",
+              "description": "CreateAssetGroup: required group name, up to 255 characters. CreateAsset: optional asset name, up to 64 characters (not part of the video prompt)."
+            },
+            "Description": {
+              "type": "string",
+              "description": "CreateAssetGroup: optional group description, up to 300 characters."
+            },
+            "GroupType": {
+              "type": "string",
+              "enum": [
+                "AIGC"
+              ],
+              "description": "CreateAssetGroup: optional, must be AIGC (also the default when omitted). Any other value is rejected."
+            },
+            "GroupId": {
+              "type": "string",
+              "description": "CreateAsset: required group ID returned by CreateAssetGroup. Must belong to your account."
+            },
+            "URL": {
+              "type": "string",
+              "description": "CreateAsset: required public http or https source media URL. Other schemes and inline Base64 are rejected."
+            },
+            "AssetType": {
+              "type": "string",
+              "description": "CreateAsset: required — Image, Video, or Audio. Images: jpeg/png/webp/tiff/gif/heic/heif, under 30 MB, dimensions (300, 6000) px, aspect ratio (0.4, 2.5). Video: mp4/mov, up to 200 MB, 2–30s, 24–60 fps, dimensions [300, 6000] px, aspect ratio [0.4, 2.5]. Audio: wav/mp3, up to 15 MB, 2–30s. Model-specific input limits also apply."
+            },
+            "Id": {
+              "type": "string",
+              "description": "GetAsset: required asset ID belonging to your account."
+            }
+          }
+        },
+        "examples": {
+          "CreateAssetGroup": {
+            "summary": "CreateAssetGroup",
+            "value": {
+              "Name": "My characters",
+              "Description": "Reusable virtual characters",
+              "GroupType": "AIGC"
+            }
+          },
+          "CreateAsset": {
+            "summary": "CreateAsset",
+            "value": {
+              "GroupId": "group-20261210101500-k4m9p",
+              "URL": "https://example.com/character.png",
+              "AssetType": "Image",
+              "Name": "Hero character"
+            }
+          },
+          "GetAsset": {
+            "summary": "GetAsset",
+            "value": {
+              "Id": "asset-20261210101512-r8w3n"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "Action succeeded. Returns the native ResponseMetadata and Result object.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          },
+          "examples": {
+            "CreateAssetGroup": {
+              "summary": "CreateAssetGroup response",
+              "value": {
+                "ResponseMetadata": {
+                  "RequestId": "2026121010150001020304050607",
+                  "Action": "CreateAssetGroup",
+                  "Version": "2024-01-01",
+                  "Service": "ark",
+                  "Region": "ap-southeast-1"
+                },
+                "Result": {
+                  "Id": "group-20261210101500-k4m9p"
+                }
+              }
+            },
+            "CreateAsset": {
+              "summary": "CreateAsset response",
+              "value": {
+                "ResponseMetadata": {
+                  "RequestId": "2026121010151201020304050608",
+                  "Action": "CreateAsset",
+                  "Version": "2024-01-01",
+                  "Service": "ark",
+                  "Region": "ap-southeast-1"
+                },
+                "Result": {
+                  "Id": "asset-20261210101512-r8w3n"
+                }
+              }
+            },
+            "GetAsset": {
+              "summary": "GetAsset response",
+              "value": {
+                "ResponseMetadata": {
+                  "RequestId": "2026121010151501020304050609",
+                  "Action": "GetAsset",
+                  "Version": "2024-01-01",
+                  "Service": "ark",
+                  "Region": "ap-southeast-1"
+                },
+                "Result": {
+                  "Id": "asset-20261210101512-r8w3n",
+                  "Name": "Hero character",
+                  "URL": "https://example.com/assets/character.png?X-Expires=43200",
+                  "AssetType": "Image",
+                  "GroupId": "group-20261210101500-k4m9p",
+                  "Status": "Active",
+                  "CreateTime": "2026-12-10T10:15:12Z",
+                  "UpdateTime": "2026-12-10T10:15:14Z",
+                  "ProjectName": "default"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "Invalid request parameter.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          },
+          "examples": {
+            "InvalidGroupType": {
+              "summary": "InvalidParameter.GroupType",
+              "value": {
+                "ResponseMetadata": {
+                  "RequestId": "2026121010152001020304050610",
+                  "Action": "CreateAssetGroup",
+                  "Version": "2024-01-01",
+                  "Service": "ark",
+                  "Region": "ap-southeast-1",
+                  "Error": {
+                    "Code": "InvalidParameter.GroupType",
+                    "Message": "Only AIGC asset groups can be created."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "401": {
+      "description": "Missing or invalid API key.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "403": {
+      "description": "Access denied.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "404": {
+      "description": "Resource not found or unsupported Action.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          },
+          "examples": {
+            "ResourceNotFound": {
+              "summary": "ResourceNotFound",
+              "value": {
+                "ResponseMetadata": {
+                  "RequestId": "2026121010152501020304050611",
+                  "Action": "GetAsset",
+                  "Version": "2024-01-01",
+                  "Service": "ark",
+                  "Region": "ap-southeast-1",
+                  "Error": {
+                    "Code": "ResourceNotFound",
+                    "Message": "Resource not found."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "413": {
+      "description": "Native ResponseMetadata.Error envelope.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "429": {
+      "description": "Rate limit exceeded (60 requests per minute per account). Wait for Retry-After seconds before retrying.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          },
+          "examples": {
+            "TooManyRequests": {
+              "summary": "TooManyRequests",
+              "value": {
+                "ResponseMetadata": {
+                  "RequestId": "2026121010153001020304050613",
+                  "Action": "CreateAsset",
+                  "Version": "2024-01-01",
+                  "Service": "ark",
+                  "Region": "ap-southeast-1",
+                  "Error": {
+                    "Code": "TooManyRequests",
+                    "Message": "Rate limit exceeded: up to 60 asset management requests per minute. Retry after 12 seconds."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "500": {
+      "description": "Native ResponseMetadata.Error envelope.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "Native ResponseMetadata.Error envelope.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "504": {
+      "description": "Native ResponseMetadata.Error envelope.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "ResponseMetadata"
+            ],
+            "properties": {
+              "ResponseMetadata": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "RequestId": {
+                    "type": "string"
+                  },
+                  "Action": {
+                    "type": "string"
+                  },
+                  "Version": {
+                    "type": "string"
+                  },
+                  "Service": {
+                    "type": "string"
+                  },
+                  "Region": {
+                    "type": "string"
+                  },
+                  "Error": {
+                    "type": "object",
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "Result": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "description": "Resource ID (`group-...` for CreateAssetGroup; `asset-...` for CreateAsset and GetAsset). Use a group ID as GroupId; reference an active asset as `asset://<Id>`."
+                  },
+                  "Name": {
+                    "type": "string"
+                  },
+                  "GroupId": {
+                    "type": "string"
+                  },
+                  "AssetType": {
+                    "type": "string"
+                  },
+                  "Status": {
+                    "type": "string",
+                    "description": "GetAsset status: Active means ready to use; Processing means wait and poll again; Failed means inspect Error (even with HTTP 200)."
+                  },
+                  "Error": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "Code": {
+                        "type": "string"
+                      },
+                      "Message": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "URL": {
+                    "type": "string",
+                    "description": "Temporary asset access URL returned by GetAsset, valid for 12 hours."
+                  },
+                  "CreateTime": {
+                    "type": "string"
+                  },
+                  "UpdateTime": {
+                    "type": "string"
+                  },
+                  "LastInferenceTime": {
+                    "type": "string",
+                    "description": "Most recent video-task submission time; may lag 1–2 minutes or be absent if unused."
+                  },
+                  "ProjectName": {
+                    "type": "string",
+                    "description": "Project identifier returned in responses (`default`)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "retry_policy": "No automatic retries. A timeout may mean accepted; investigate before resubmitting.",
+  "authentication": "Authorization: Bearer APISTABLE_API_KEY (server-side only)",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}

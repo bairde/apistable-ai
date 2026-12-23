@@ -1,0 +1,220 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/tasks",
+  "method": "GET",
+  "operationId": "listTasks",
+  "summary": "List tasks belonging to the current account",
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "description": "Paginated summaries, newest first. Use getTask for full input and results. A timed-out creation must not be blindly resubmitted: it may already have been accepted.",
+  "parameters": [
+    {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 20
+      }
+    },
+    {
+      "name": "after",
+      "in": "query",
+      "schema": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    {
+      "name": "status",
+      "in": "query",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "succeeded",
+          "failed"
+        ]
+      }
+    },
+    {
+      "name": "model",
+      "in": "query",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Task summaries and pagination cursor.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "const": 200
+              },
+              "msg": {
+                "const": "success"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "task_id": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "processing",
+                            "succeeded",
+                            "failed"
+                          ]
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "completed_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "duration": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "description": "Total elapsed milliseconds; null while processing."
+                        },
+                        "charged_credits": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "description": "Final charged Credits; null until completion."
+                        }
+                      }
+                    }
+                  },
+                  "next_cursor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "Invalid task list parameters.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "401": {
+      "description": "Invalid or revoked API key.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "50301: Service unavailable. No live submission or charge.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "retry_policy": "Reads may be retried within the API rate limits.",
+  "authentication": "Authorization: Bearer APISTABLE_API_KEY (server-side only)",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}

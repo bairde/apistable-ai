@@ -1,0 +1,117 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/voices/verification_phrase",
+  "method": "POST",
+  "operationId": "voiceVerificationPhrase",
+  "summary": "Get or regenerate a verification phrase",
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "voice_upload_task_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Resource ID returned by APIstable, owned by your account."
+            },
+            "language": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "zh",
+                "es",
+                "fr",
+                "pt",
+                "de",
+                "ja",
+                "ko",
+                "hi",
+                "ru"
+              ]
+            }
+          },
+          "required": [
+            "voice_upload_task_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "Success",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "const": 200
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "phrase_id": {
+                    "type": "string"
+                  },
+                  "phrase_text": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "expires_at": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "40002: Invalid input."
+    },
+    "401": {
+      "description": "40101: Invalid API key."
+    },
+    "404": {
+      "description": "40401: Resource not found in this account."
+    },
+    "409": {
+      "description": "40901: Resource incompatible with this operation."
+    },
+    "410": {
+      "description": "41001: Resource expired."
+    },
+    "502": {
+      "description": "50201: Invalid service response."
+    },
+    "503": {
+      "description": "Operation or service unavailable"
+    }
+  },
+  "retry_policy": "No automatic retries. A timeout may mean accepted; investigate before resubmitting.",
+  "authentication": "Authorization: Bearer APISTABLE_API_KEY (server-side only)",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}

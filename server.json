@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bairde/apistable-ai",
+  "title": "API Stable",
+  "description": "Unified AI image, video, 3D, and music APIs (Suno, Seedance, Kling, Nano Banana, Wan, GPT Image) with lower-cost routes and official API fallback.",
+  "websiteUrl": "https://apistable.ai",
+  "repository": {
+    "url": "https://github.com/bairde/apistable-ai",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://apistable.ai/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token using your API Stable API key (format: Bearer <APISTABLE_API_KEY>)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

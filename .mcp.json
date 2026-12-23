@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "apistable": {
+      "type": "http",
+      "url": "https://apistable.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${APISTABLE_API_KEY}"
+      }
+    }
+  }
+}
