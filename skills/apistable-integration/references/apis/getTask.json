@@ -1,0 +1,227 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/tasks/{task_id}",
+  "method": "GET",
+  "operationId": "getTask",
+  "summary": "Query task result",
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "description": "Reads a task belonging to the current account. Partial success reports status succeeded, and charged_credits holds the final charge once complete. Only input is a JSON string; result is null while processing. On completion it is a model-specific object on success, and also on failure for Official BytePlus tasks; other failures return null.",
+  "parameters": [
+    {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Task query succeeded; generation can still have failed.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "const": 200
+              },
+              "msg": {
+                "const": "success"
+              },
+              "data": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "task_id",
+                  "model",
+                  "status",
+                  "created_at",
+                  "completed_at",
+                  "duration",
+                  "charged_credits",
+                  "message",
+                  "input",
+                  "result"
+                ],
+                "properties": {
+                  "task_id": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "processing",
+                      "succeeded",
+                      "failed"
+                    ]
+                  },
+                  "created_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "completed_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "duration": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Total elapsed milliseconds; null while processing."
+                  },
+                  "charged_credits": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Final charged Credits; null until completion."
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "Failure reason for failed tasks, or an actionable pending-settlement message while processing; empty on success."
+                  },
+                  "input": {
+                    "type": "string",
+                    "contentMediaType": "application/json",
+                    "description": "JSON-serialized accepted model input."
+                  },
+                  "result": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": true,
+                    "description": "Structured model-specific result; normally null while processing or failed. Official BytePlus tasks retain their native task object on failure; callback result.id is the upstream ID while other task IDs remain APIstable UUIDs."
+                  }
+                }
+              }
+            }
+          },
+          "example": {
+            "code": 200,
+            "msg": "success",
+            "data": {
+              "task_id": "task_example",
+              "model": "prism-image-2",
+              "status": "succeeded",
+              "message": "",
+              "created_at": "2026-11-01T08:30:00Z",
+              "completed_at": "2026-11-01T08:31:20Z",
+              "duration": 80000,
+              "charged_credits": 80,
+              "input": "{\"prompt\":\"A red fox\",\"output_count\":3,\"official_fallback\":true}",
+              "result": {
+                "urls": [
+                  "https://cdn.example.com/a.png",
+                  "https://cdn.example.com/b.png"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "401": {
+      "description": "Invalid or revoked API key.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "404": {
+      "description": "40402: Task not found in this account.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "50301: Service unavailable. No live submission or charge.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "retry_policy": "Reads may be retried within the API rate limits.",
+  "authentication": "Authorization: Bearer APISTABLE_API_KEY (server-side only)",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}

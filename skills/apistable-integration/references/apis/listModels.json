@@ -1,0 +1,175 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/models",
+  "method": "GET",
+  "operationId": "listModels",
+  "summary": "List currently available models",
+  "description": "Returns runtime-enabled models only. Use getModel for exact input and result schemas. Preview models may have detail records but cannot be submitted.",
+  "parameters": [
+    {
+      "name": "modality",
+      "in": "query",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "image",
+          "video",
+          "music",
+          "llm",
+          "3d"
+        ]
+      }
+    },
+    {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 50
+      }
+    },
+    {
+      "name": "after",
+      "in": "query",
+      "schema": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Available models and pagination cursor.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "const": 200
+              },
+              "msg": {
+                "const": "success"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "models": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "modality",
+                        "status",
+                        "live_available",
+                        "input_schema_version"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "modality": {
+                          "type": "string",
+                          "enum": [
+                            "image",
+                            "video",
+                            "music",
+                            "llm",
+                            "3d"
+                          ]
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "live_available": {
+                          "type": "boolean"
+                        },
+                        "input_schema_version": {
+                          "type": "string"
+                        },
+                        "create_endpoint": {
+                          "type": "string",
+                          "description": "Model-specific submission path when different from createTask."
+                        },
+                        "pricing": {
+                          "type": "object",
+                          "description": "Model-specific public token rate card.",
+                          "properties": {
+                            "unit": {
+                              "type": "string"
+                            },
+                            "credits_per_usd": {
+                              "type": "number"
+                            },
+                            "rates": {
+                              "type": "object",
+                              "additionalProperties": {
+                                "type": "object",
+                                "properties": {
+                                  "withoutReferenceVideo": {
+                                    "type": "string"
+                                  },
+                                  "withReferenceVideo": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next_cursor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "Invalid model list parameters.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "retry_policy": "Reads may be retried within the API rate limits.",
+  "authentication": "Public; MCP connections still require a valid APIstable key.",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}

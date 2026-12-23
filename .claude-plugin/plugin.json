@@ -1,0 +1,29 @@
+{
+  "name": "apistable",
+  "version": "1.0.0",
+  "description": "Official API Stable plugin providing the apistable-integration Agent Skill and remote MCP server (https://apistable.ai/mcp) for unified AI image, video, 3D, and music APIs.",
+  "author": {
+    "name": "API Stable",
+    "email": "support@apistable.ai",
+    "url": "https://apistable.ai"
+  },
+  "homepage": "https://apistable.ai",
+  "privacyPolicyUrl": "https://apistable.ai/privacy",
+  "icon": "./.claude-plugin/icon.png",
+  "repository": "https://github.com/bairde/apistable-ai",
+  "license": "MIT",
+  "keywords": [
+    "api",
+    "ai-api",
+    "mcp",
+    "agent-skills",
+    "image-generation",
+    "video-generation",
+    "music-generation",
+    "suno",
+    "seedance",
+    "kling"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

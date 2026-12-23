@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "apistable",
+  "owner": {
+    "name": "API Stable",
+    "email": "support@apistable.ai",
+    "url": "https://apistable.ai"
+  },
+  "metadata": {
+    "description": "Official API Stable Claude Code plugin, Agent Skill, and remote MCP server for unified AI image, video, 3D, and music APIs.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "apistable",
+      "source": "./",
+      "description": "Integrate and call API Stable image, video, 3D, and Suno music APIs via the official integration Skill and remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "API Stable",
+        "email": "support@apistable.ai",
+        "url": "https://apistable.ai"
+      },
+      "homepage": "https://apistable.ai",
+      "repository": "https://github.com/bairde/apistable-ai",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "api",
+        "ai-api",
+        "mcp",
+        "image-generation",
+        "video-generation",
+        "music-generation",
+        "suno",
+        "seedance",
+        "kling"
+      ]
+    }
+  ]
+}

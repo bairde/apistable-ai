@@ -1,0 +1,160 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/models/{model_id}",
+  "method": "GET",
+  "operationId": "getModel",
+  "summary": "Read model capabilities and precise schemas",
+  "description": "Read live_available before submitting. Input and result schemas are model-specific. Unsupported models and operations cannot be enabled by MCP.",
+  "parameters": [
+    {
+      "name": "model_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    }
+  ],
+  "responses": {
+    "200": {
+      "description": "Model definition, including preview status.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "const": 200
+              },
+              "msg": {
+                "const": "success"
+              },
+              "data": {
+                "allOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "modality",
+                      "status",
+                      "live_available",
+                      "input_schema_version"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "modality": {
+                        "type": "string",
+                        "enum": [
+                          "image",
+                          "video",
+                          "music",
+                          "llm",
+                          "3d"
+                        ]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "live_available": {
+                        "type": "boolean"
+                      },
+                      "input_schema_version": {
+                        "type": "string"
+                      },
+                      "create_endpoint": {
+                        "type": "string",
+                        "description": "Model-specific submission path when different from createTask."
+                      },
+                      "pricing": {
+                        "type": "object",
+                        "description": "Model-specific public token rate card.",
+                        "properties": {
+                          "unit": {
+                            "type": "string"
+                          },
+                          "credits_per_usd": {
+                            "type": "number"
+                          },
+                          "rates": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "withoutReferenceVideo": {
+                                  "type": "string"
+                                },
+                                "withReferenceVideo": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "input_schema": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": true
+                      },
+                      "result_schema": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "404": {
+      "description": "Unknown model.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "retry_policy": "Reads may be retried within the API rate limits.",
+  "authentication": "Public; MCP connections still require a valid APIstable key.",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}

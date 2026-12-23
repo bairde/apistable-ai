@@ -1,0 +1,99 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/chat/completions",
+  "method": "POST",
+  "operationId": "createChatCompletion",
+  "summary": "LLM Chat Completions (not yet available)",
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "description": "This endpoint is not available yet. Authenticated requests return HTTP 503 with code 50301. Text generation and SSE streaming are not currently supported.",
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "model",
+            "messages"
+          ],
+          "properties": {
+            "model": {
+              "type": "string"
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "stream": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "401": {
+      "description": "Invalid or revoked API key.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "50301: Service unavailable. No live submission or charge.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "retry_policy": "No automatic retries. A timeout may mean accepted; investigate before resubmitting.",
+  "authentication": "Authorization: Bearer APISTABLE_API_KEY (server-side only)",
+  "availability": "unavailable"
+}

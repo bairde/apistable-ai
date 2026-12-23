@@ -1,0 +1,599 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "apis": [
+    {
+      "id": "manageModelArkAssets",
+      "description": "Manage BytePlus assets",
+      "status": "available",
+      "effect": "write"
+    },
+    {
+      "id": "createByteplusVideoTask",
+      "description": "Create a BytePlus video task",
+      "status": "available",
+      "effect": "write"
+    },
+    {
+      "id": "getByteplusVideoTask",
+      "description": "Query BytePlus video task",
+      "status": "available",
+      "effect": "read"
+    },
+    {
+      "id": "file_upload",
+      "description": "Upload media: upload",
+      "status": "available",
+      "effect": "write"
+    },
+    {
+      "id": "file_upload_url",
+      "description": "Upload media: upload_url",
+      "status": "available",
+      "effect": "write"
+    },
+    {
+      "id": "file_upload_base64",
+      "description": "Upload media: upload_base64",
+      "status": "available",
+      "effect": "write"
+    },
+    {
+      "id": "voiceVerificationPhrase",
+      "description": "Get or regenerate a verification phrase",
+      "status": "available",
+      "effect": "write"
+    },
+    {
+      "id": "voiceAvailability",
+      "description": "Check Voice availability",
+      "status": "available",
+      "effect": "read"
+    },
+    {
+      "id": "listModels",
+      "description": "List currently available models",
+      "status": "available",
+      "effect": "read"
+    },
+    {
+      "id": "getModel",
+      "description": "Read model capabilities and precise schemas",
+      "status": "available",
+      "effect": "read"
+    },
+    {
+      "id": "listTasks",
+      "description": "List tasks belonging to the current account",
+      "status": "available",
+      "effect": "read"
+    },
+    {
+      "id": "createTask",
+      "description": "Create a media task",
+      "status": "available",
+      "effect": "write"
+    },
+    {
+      "id": "getTask",
+      "description": "Query task result",
+      "status": "available",
+      "effect": "read"
+    },
+    {
+      "id": "getBalance",
+      "description": "Read available Credits",
+      "status": "available",
+      "effect": "read"
+    },
+    {
+      "id": "createChatCompletion",
+      "description": "LLM Chat Completions (not yet available)",
+      "status": "unavailable",
+      "effect": "write"
+    }
+  ],
+  "models": [
+    {
+      "id": "seedance-2.5-official",
+      "modality": "video",
+      "status": "preview",
+      "create_endpoint": "/api/v1/byteplus/api/v3/contents/generations/tasks",
+      "pricing": {
+        "unit": "USD per million completion tokens",
+        "credits_per_usd": 200,
+        "rates": {
+          "480p": {
+            "withoutReferenceVideo": "10.7",
+            "withReferenceVideo": "6.4"
+          },
+          "720p": {
+            "withoutReferenceVideo": "10.7",
+            "withReferenceVideo": "6.4"
+          },
+          "1080p": {
+            "withoutReferenceVideo": "11.7",
+            "withReferenceVideo": "7"
+          },
+          "4k": {
+            "withoutReferenceVideo": "4.7",
+            "withReferenceVideo": "2.9"
+          }
+        }
+      },
+      "description": "Seedance 2.5 Official"
+    },
+    {
+      "id": "seedance-2.0-official",
+      "modality": "video",
+      "status": "preview",
+      "create_endpoint": "/api/v1/byteplus/api/v3/contents/generations/tasks",
+      "pricing": {
+        "unit": "USD per million completion tokens",
+        "credits_per_usd": 200,
+        "rates": {
+          "480p": {
+            "withoutReferenceVideo": "7",
+            "withReferenceVideo": "4.3"
+          },
+          "720p": {
+            "withoutReferenceVideo": "7",
+            "withReferenceVideo": "4.3"
+          },
+          "1080p": {
+            "withoutReferenceVideo": "7.7",
+            "withReferenceVideo": "4.7"
+          },
+          "4k": {
+            "withoutReferenceVideo": "4",
+            "withReferenceVideo": "2.4"
+          }
+        }
+      },
+      "description": "Seedance 2.0 Official"
+    },
+    {
+      "id": "seedance-2.0-fast-official",
+      "modality": "video",
+      "status": "preview",
+      "create_endpoint": "/api/v1/byteplus/api/v3/contents/generations/tasks",
+      "pricing": {
+        "unit": "USD per million completion tokens",
+        "credits_per_usd": 200,
+        "rates": {
+          "480p": {
+            "withoutReferenceVideo": "5.6",
+            "withReferenceVideo": "3.3"
+          },
+          "720p": {
+            "withoutReferenceVideo": "5.6",
+            "withReferenceVideo": "3.3"
+          }
+        }
+      },
+      "description": "Seedance 2.0 Fast Official"
+    },
+    {
+      "id": "seedance-2.0-mini-official",
+      "modality": "video",
+      "status": "preview",
+      "create_endpoint": "/api/v1/byteplus/api/v3/contents/generations/tasks",
+      "pricing": {
+        "unit": "USD per million completion tokens",
+        "credits_per_usd": 200,
+        "rates": {
+          "480p": {
+            "withoutReferenceVideo": "3.5",
+            "withReferenceVideo": "2.1"
+          },
+          "720p": {
+            "withoutReferenceVideo": "3.5",
+            "withReferenceVideo": "2.1"
+          }
+        }
+      },
+      "description": "Seedance 2.0 Mini Official"
+    },
+    {
+      "id": "seed3d-3.0",
+      "modality": "3d",
+      "status": "preview",
+      "description": "Seed3D 3.0"
+    },
+    {
+      "id": "reel-video-2",
+      "modality": "video",
+      "status": "preview",
+      "description": "Reel Video 2"
+    },
+    {
+      "id": "prism-image-2",
+      "modality": "image",
+      "status": "preview",
+      "description": "Prism Image 2"
+    },
+    {
+      "id": "nova-chat-4",
+      "modality": "llm",
+      "status": "preview",
+      "description": "Nova Chat 4"
+    },
+    {
+      "id": "cadence-music-1",
+      "modality": "music",
+      "status": "preview",
+      "description": "Cadence Music 1"
+    },
+    {
+      "id": "reel-video-2-turbo",
+      "modality": "video",
+      "status": "preview",
+      "description": "Reel Video 2 Turbo"
+    },
+    {
+      "id": "prism-edit-1",
+      "modality": "image",
+      "status": "preview",
+      "description": "Prism Edit"
+    },
+    {
+      "id": "lumen-image-xl",
+      "modality": "image",
+      "status": "preview",
+      "description": "Lumen Image XL"
+    },
+    {
+      "id": "nova-chat-4-mini",
+      "modality": "llm",
+      "status": "preview",
+      "description": "Nova Chat 4 Mini"
+    },
+    {
+      "id": "atlas-reason-1",
+      "modality": "llm",
+      "status": "preview",
+      "description": "Atlas Reason"
+    },
+    {
+      "id": "drift-video-1",
+      "modality": "video",
+      "status": "maintenance",
+      "description": "Drift Video"
+    },
+    {
+      "id": "cadence-extend-1",
+      "modality": "music",
+      "status": "preview",
+      "description": "Cadence Extend"
+    },
+    {
+      "id": "prism-upscale-1",
+      "modality": "image",
+      "status": "preview",
+      "description": "Prism Upscale"
+    },
+    {
+      "id": "suno_upload",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno upload"
+    },
+    {
+      "id": "suno_generate",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno Music"
+    },
+    {
+      "id": "suno_extend",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno extend"
+    },
+    {
+      "id": "suno_cover",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno cover"
+    },
+    {
+      "id": "suno_replace_section",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno replace section"
+    },
+    {
+      "id": "suno_add_instrumental",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno add instrumental"
+    },
+    {
+      "id": "suno_add_vocals",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno add vocals"
+    },
+    {
+      "id": "suno_add_stem",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno add stem"
+    },
+    {
+      "id": "suno_lyrics_timestamps",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno lyrics timestamps"
+    },
+    {
+      "id": "suno_voice_upload",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno voice upload"
+    },
+    {
+      "id": "suno_voice_create",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno voice create"
+    },
+    {
+      "id": "suno_export_wav",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno export wav"
+    },
+    {
+      "id": "suno_export_mp3",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno export mp3"
+    },
+    {
+      "id": "suno_export_midi",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno export midi"
+    },
+    {
+      "id": "suno_separate_vocals",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno separate vocals"
+    },
+    {
+      "id": "suno_persona_create",
+      "modality": "music",
+      "status": "preview",
+      "description": "Suno persona create"
+    },
+    {
+      "id": "seedance-2.0",
+      "modality": "video",
+      "status": "preview",
+      "description": "Seedance 2.0"
+    },
+    {
+      "id": "seedance-2.0-fast",
+      "modality": "video",
+      "status": "preview",
+      "description": "Seedance 2.0 Fast"
+    },
+    {
+      "id": "seedance-2.0-mini",
+      "modality": "video",
+      "status": "preview",
+      "description": "Seedance 2.0 Mini"
+    },
+    {
+      "id": "seedance-2.5",
+      "modality": "video",
+      "status": "preview",
+      "description": "Seedance 2.5"
+    },
+    {
+      "id": "seedance-2.5-flash",
+      "modality": "video",
+      "status": "preview",
+      "description": "Seedance 2.5 Flash"
+    },
+    {
+      "id": "seedance-2.6",
+      "modality": "video",
+      "status": "preview",
+      "description": "Seedance 2.6"
+    },
+    {
+      "id": "genjutsu",
+      "modality": "video",
+      "status": "preview",
+      "description": "Genjutsu 1.0 / Lite"
+    },
+    {
+      "id": "magi-2",
+      "modality": "video",
+      "status": "preview",
+      "description": "MAGI-2"
+    },
+    {
+      "id": "happywan",
+      "modality": "video",
+      "status": "preview",
+      "description": "HappyWan"
+    },
+    {
+      "id": "happywan-prime",
+      "modality": "video",
+      "status": "preview",
+      "description": "HappyWan Prime"
+    },
+    {
+      "id": "muse-video-2",
+      "modality": "video",
+      "status": "preview",
+      "description": "Muse Video 2"
+    },
+    {
+      "id": "kling-4.5-preview",
+      "modality": "video",
+      "status": "preview",
+      "input_schema_version": "kling-v1",
+      "description": "Kling 4.5 Preview"
+    },
+    {
+      "id": "wan-3.0",
+      "modality": "video",
+      "status": "preview",
+      "input_schema_version": "wan-video-v3",
+      "description": "Wan 3.0 Standard"
+    },
+    {
+      "id": "wan-3.0-prime",
+      "modality": "video",
+      "status": "preview",
+      "input_schema_version": "wan-video-v3",
+      "description": "Wan 3.0 Prime"
+    },
+    {
+      "id": "wan-2.6",
+      "modality": "video",
+      "status": "preview",
+      "input_schema_version": "wan-video-v2",
+      "description": "Wan 2.6"
+    },
+    {
+      "id": "wan-2.7",
+      "modality": "video",
+      "status": "preview",
+      "input_schema_version": "wan-video-v2",
+      "description": "Wan 2.7"
+    },
+    {
+      "id": "seedream-5-5",
+      "modality": "image",
+      "status": "preview",
+      "description": "Seedream 5.5"
+    },
+    {
+      "id": "seedream-5-0-flash",
+      "modality": "image",
+      "status": "preview",
+      "description": "Seedream 5.0 Flash"
+    },
+    {
+      "id": "seedream-5-0-pro",
+      "modality": "image",
+      "status": "preview",
+      "description": "Seedream 5.0 Pro"
+    },
+    {
+      "id": "seedream-5-0-lite",
+      "modality": "image",
+      "status": "preview",
+      "description": "Seedream 5.0 Lite"
+    },
+    {
+      "id": "seedream-4-5",
+      "modality": "image",
+      "status": "preview",
+      "description": "Seedream 4.5"
+    },
+    {
+      "id": "seedream-4-0",
+      "modality": "image",
+      "status": "preview",
+      "description": "Seedream 4.0"
+    },
+    {
+      "id": "qwen-image-3.0",
+      "modality": "image",
+      "status": "preview",
+      "description": "Qwen Image 3.0"
+    },
+    {
+      "id": "qwen-image-3.0-pro",
+      "modality": "image",
+      "status": "preview",
+      "description": "Qwen Image 3.0 Pro"
+    },
+    {
+      "id": "qwen-image-2.0",
+      "modality": "image",
+      "status": "preview",
+      "description": "Qwen Image 2.0"
+    },
+    {
+      "id": "qwen-image-2.0-pro",
+      "modality": "image",
+      "status": "preview",
+      "description": "Qwen Image 2.0 Pro"
+    },
+    {
+      "id": "gpt-image-2",
+      "modality": "image",
+      "status": "preview",
+      "description": "GPT Image 2"
+    },
+    {
+      "id": "gpt-image-2.5",
+      "modality": "image",
+      "status": "preview",
+      "description": "GPT Image 2.5"
+    },
+    {
+      "id": "gpt-image-2.6",
+      "modality": "image",
+      "status": "preview",
+      "description": "GPT Image 2.6"
+    },
+    {
+      "id": "gpt-image-2-official",
+      "modality": "image",
+      "status": "preview",
+      "description": "GPT Image 2 Official"
+    },
+    {
+      "id": "gpt-image-2.5-official",
+      "modality": "image",
+      "status": "preview",
+      "description": "GPT Image 2.5 Official"
+    },
+    {
+      "id": "gpt-image-2.6-official",
+      "modality": "image",
+      "status": "preview",
+      "description": "GPT Image 2.6 Official"
+    },
+    {
+      "id": "nano-banana",
+      "modality": "image",
+      "status": "preview",
+      "description": "Nano Banana"
+    },
+    {
+      "id": "nano-banana-pro",
+      "modality": "image",
+      "status": "preview",
+      "description": "Nano Banana Pro"
+    },
+    {
+      "id": "nano-banana-2",
+      "modality": "image",
+      "status": "preview",
+      "description": "Nano Banana 2"
+    },
+    {
+      "id": "nano-banana-2-lite",
+      "modality": "image",
+      "status": "preview",
+      "description": "Nano Banana 2 Lite"
+    },
+    {
+      "id": "nano-banana-2.1",
+      "modality": "image",
+      "status": "preview",
+      "description": "Nano Banana 2.1"
+    }
+  ],
+  "detail_url": "https://apistable.ai/api-reference/{operation_id}.json"
+}

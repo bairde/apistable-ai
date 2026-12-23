@@ -1,0 +1,115 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/files/upload_url",
+  "method": "POST",
+  "operationId": "file_upload_url",
+  "summary": "Upload media: upload_url",
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "description": "Returns a public r2.filesystem.cloud URL retained for 24 hours using account-scoped immutable object versions. Stream/URL limit: 500 MiB; Base64 decoded limit: 10 MiB.",
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "fileUrl"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "fileUrl": {
+              "type": "string"
+            },
+            "uploadPath": {
+              "type": "string",
+              "default": "files"
+            },
+            "fileName": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "Uploaded",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "success",
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "success": {
+                "const": true
+              },
+              "code": {
+                "const": 200
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "object",
+                "required": [
+                  "fileName",
+                  "filePath",
+                  "downloadUrl",
+                  "fileSize",
+                  "mimeType",
+                  "uploadedAt",
+                  "expiresAt"
+                ],
+                "properties": {
+                  "fileName": {
+                    "type": "string"
+                  },
+                  "filePath": {
+                    "type": "string"
+                  },
+                  "downloadUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "fileSize": {
+                    "type": "integer"
+                  },
+                  "mimeType": {
+                    "type": "string"
+                  },
+                  "uploadedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "401": {
+      "description": "40101: Invalid API key."
+    },
+    "503": {
+      "description": "Operation or service unavailable"
+    }
+  },
+  "retry_policy": "No automatic retries. A timeout may mean accepted; investigate before resubmitting.",
+  "authentication": "Authorization: Bearer APISTABLE_API_KEY (server-side only)",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}

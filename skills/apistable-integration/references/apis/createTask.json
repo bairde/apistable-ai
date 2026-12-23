@@ -1,0 +1,370 @@
+{
+  "revision": "96ca34b6c94c252d",
+  "path": "/api/v1/tasks/create_task",
+  "method": "POST",
+  "operationId": "createTask",
+  "summary": "Create a media task",
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "description": "Submit an image, video, music, or 3D task with model and model-specific input. Validates input against the selected model schema; disabled operations return 503 without creating a task or charging Credits. Do not automatically resubmit after an uncertain timeout. store_result, output_count and official_fallback belong inside input only when supported by the model. After 24 hours, unfinished items fail and their reserved Credits are released; completed items stay charged, and late results never reopen or re-charge the task.",
+  "requestBody": {
+    "required": true,
+    "content": {
+      "application/json": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "model",
+            "input"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "model": {
+              "type": "string",
+              "description": "Choose a live model from listModels, then get_api with model_id."
+            },
+            "input": {
+              "type": "object",
+              "description": "Read the selected model input schema before submitting."
+            },
+            "callback_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Optional public HTTPS endpoint for signed completion callbacks; no redirects or private IPs."
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "200": {
+      "description": "Accepted task. Poll the common task endpoint or use callback_url.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "const": 200
+              },
+              "msg": {
+                "const": "success"
+              },
+              "data": {
+                "type": "object",
+                "required": [
+                  "task_id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "task_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "400": {
+      "description": "40001 invalid JSON, 40002 invalid input or callback, 40003 unsupported parameter, 40004 input rejected by content screening.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "401": {
+      "description": "Invalid or revoked API key.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "402": {
+      "description": "40201: Insufficient credits (live acceptance).",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "403": {
+      "description": "40301: Website session requests require the APIstable site origin.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "404": {
+      "description": "40401: Unknown model or resource not found in this account.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "409": {
+      "description": "40901: Resource incompatible with this operation.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "410": {
+      "description": "41001: Source audio or temporary resource has expired.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "413": {
+      "description": "41301: Request too large.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "422": {
+      "description": "42201: Requested capability combination is not enabled.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "429": {
+      "description": "42901: Rate limit. Task creation is limited per account to 100 accepted tasks in any rolling 60 seconds by default; idempotent replays do not count. Wait for Retry-After (seconds) before retrying. To raise the limit, contact support@apistable.ai.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "503": {
+      "description": "50301: Service unavailable. No live submission or charge.",
+      "content": {
+        "application/json": {
+          "schema": {
+            "type": "object",
+            "required": [
+              "code",
+              "msg",
+              "data"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "msg": {
+                "type": "string"
+              },
+              "data": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "retry_policy": "No automatic retries. A timeout may mean accepted; investigate before resubmitting.",
+  "authentication": "Authorization: Bearer APISTABLE_API_KEY (server-side only)",
+  "availability": "Check live_available for model operations. Runtime API responses are authoritative."
+}
